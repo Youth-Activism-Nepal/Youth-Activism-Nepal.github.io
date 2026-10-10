@@ -3,6 +3,8 @@ import React from "react";
 import { Link, Button } from "@nextui-org/react";
 import Image from "next/image";
 import { SocialIcon } from "react-social-icons";
+import NextLink from "next/link";
+import CookieSettingsButton from "@/components/CookieSettingsButton";
 
 export default function FooterSection() {
     return (
@@ -86,6 +88,13 @@ export default function FooterSection() {
                     </div>
                 </div>
             </section>
+            <div className="flex items-center justify-center gap-4 text-sm text-white">
+                <NextLink href="/privacy-policy/" className="underline">
+                    Privacy Policy
+                </NextLink>
+                <span aria-hidden="true">·</span>
+                <CookieSettingsButton className="underline" />
+            </div>
             <p className="text-sm text-center text-white py-4">
                 © Copyright 2024, Youth Activism Nepal. All rights reserved.
                 <br />

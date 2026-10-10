@@ -1,11 +1,14 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import { Montserrat } from 'next/font/google';
+import Script from 'next/script';
 import './globals.css';
 import Navbar from '@/components/Navbar';
 import Registration from '@/components/Registration';
 import DonateFooterCta from '@/components/DonateFooterCta';
 import Footer from '@/components/Footer';
+import ConsentBanner from '@/components/ConsentBanner';
+import { GA_MEASUREMENT_ID, getGtagInitScript } from '@/lib/analytics';
 import {
 	absoluteUrl,
 	getOrganizationSchema,
@@ -101,6 +104,15 @@ export default function RootLayout({
 				{children}
 				<DonateFooterCta />
 				<Footer />
+				<ConsentBanner />
+				{/* Google tag (gtag.js) with Consent Mode defaults */}
+				<Script id="google-analytics" strategy="afterInteractive">
+					{getGtagInitScript()}
+				</Script>
+				<Script
+					src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
+					strategy="afterInteractive"
+				/>
 			</body>
 		</html>
 	);

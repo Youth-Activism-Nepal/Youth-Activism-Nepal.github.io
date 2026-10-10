@@ -32,18 +32,18 @@ const getYouTubeEmbedUrl = (value?: string): string | null => {
     if (host === "youtube.com" || host === "m.youtube.com") {
       const videoId = url.searchParams.get("v");
       if (videoId) {
-        return `https://www.youtube.com/embed/${videoId}`;
+        return `https://www.youtube-nocookie.com/embed/${videoId}`;
       }
 
       if (parts[0] === "shorts" || parts[0] === "embed") {
         const shortId = parts[1];
-        return shortId ? `https://www.youtube.com/embed/${shortId}` : null;
+        return shortId ? `https://www.youtube-nocookie.com/embed/${shortId}` : null;
       }
     }
 
     if (host === "youtu.be") {
       const videoId = url.pathname.replace(/^\/+/, "").split("/")[0];
-      return videoId ? `https://www.youtube.com/embed/${videoId}` : null;
+      return videoId ? `https://www.youtube-nocookie.com/embed/${videoId}` : null;
     }
 
     if (host === "youtube-nocookie.com") {

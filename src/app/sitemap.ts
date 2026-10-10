@@ -14,6 +14,7 @@ const routes = [
     "/blog",
     "/project",
     "/donate",
+    "/privacy-policy",
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
