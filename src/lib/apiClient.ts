@@ -223,17 +223,48 @@ function unwrapItem<T>(value: T | Envelope<T>): T | null {
     return (value as T) ?? null;
 }
 
-// Remote images (postimg.cc) are currently unreliable, so public pages show the
-// YAN logo instead: cards and detail pages fall back to /images/YANLOGO.png
-// when `image` is empty. Set to true to show the stored images again.
-// Admin pages use the normalize* functions directly and still see real URLs.
-export const SHOW_REMOTE_IMAGES = false;
+// Whether public pages show stored image URLs (postimg.cc etc.) or the YAN
+// logo. Controlled by the backend env var SHOW_REMOTE_IMAGES via
+// /data/Settings. Cards and detail pages fall back to /images/YANLOGO.png when
+// `image` is empty. Admin pages use the normalize* functions directly and
+// always see the real URLs.
+export type SiteSettings = {
+    show_remote_images: boolean;
+};
 
-function withoutRemoteImages<T extends { image?: string; images?: string[] | string }>(
-    item: T
-): T {
-    if (SHOW_REMOTE_IMAGES) return item;
-    return { ...item, image: undefined, images: undefined };
+// Used when /data/Settings can't be reached: keep showing the logo.
+const DEFAULT_SITE_SETTINGS: SiteSettings = { show_remote_images: false };
+
+let siteSettingsPromise: Promise<SiteSettings> | null = null;
+
+export function getSiteSettings(): Promise<SiteSettings> {
+    if (!siteSettingsPromise) {
+        siteSettingsPromise = getJson<Partial<SiteSettings>>("/data/Settings")
+            .then((json) => ({
+                show_remote_images: json?.show_remote_images === true,
+            }))
+            .catch(() => {
+                siteSettingsPromise = null; // try again on the next request
+                return DEFAULT_SITE_SETTINGS;
+            });
+    }
+    return siteSettingsPromise;
+}
+
+async function applyImageSetting<
+    T extends { image?: string; images?: string[] | string },
+>(items: T[]): Promise<T[]> {
+    const { show_remote_images } = await getSiteSettings();
+    if (show_remote_images) return items;
+    return items.map((item) => ({ ...item, image: undefined, images: undefined }));
+}
+
+async function applyImageSettingOne<
+    T extends { image?: string; images?: string[] | string },
+>(item: T | null): Promise<T | null> {
+    if (!item) return null;
+    const [result] = await applyImageSetting([item]);
+    return result;
 }
 
 export function normalizeMainItem(doc: any): MainItem {
@@ -421,8 +452,8 @@ export async function getMainItems(): Promise<MainItem[]> {
 
 export async function getProjects(): Promise<Project[]> {
     const json = await getJson<Envelope<any[]>>("/data/Projects");
-    return unwrapList(json).map((doc, index) =>
-        withoutRemoteImages(normalizeProject(doc, index))
+    return applyImageSetting(
+        unwrapList(json).map((doc, index) => normalizeProject(doc, index))
     );
 }
 
@@ -436,13 +467,13 @@ export async function getProjectBySlug(slug: string): Promise<Project | null> {
     }
     const json = (await response.json()) as Envelope<any> | any;
     const project = unwrapItem(json);
-    return project ? withoutRemoteImages(normalizeProject(project)) : null;
+    return applyImageSettingOne(project ? normalizeProject(project) : null);
 }
 
 export async function getBlogs(): Promise<Blog[]> {
     const json = await getJson<Envelope<any[]>>("/data/Blogs");
-    return unwrapList(json).map((doc, index) =>
-        withoutRemoteImages(normalizeBlog(doc, index))
+    return applyImageSetting(
+        unwrapList(json).map((doc, index) => normalizeBlog(doc, index))
     );
 }
 
@@ -456,24 +487,24 @@ export async function getBlogBySlug(slug: string): Promise<Blog | null> {
     }
     const json = (await response.json()) as Envelope<any> | any;
     const blog = unwrapItem(json);
-    return blog ? withoutRemoteImages(normalizeBlog(blog)) : null;
+    return applyImageSettingOne(blog ? normalizeBlog(blog) : null);
 }
 
 export async function getTeamMembers(): Promise<TeamMember[]> {
     const json = await getJson<Envelope<any[]>>("/data/Team");
-    return unwrapList(json).map((doc) => withoutRemoteImages(normalizeTeamMember(doc)));
+    return applyImageSetting(unwrapList(json).map(normalizeTeamMember));
 }
 
 export async function getPartners(): Promise<Partner[]> {
     const json = await getJson<Envelope<any[]>>("/data/Partners");
-    return unwrapList(json).map((doc, index) =>
-        withoutRemoteImages(normalizePartner(doc, index))
+    return applyImageSetting(
+        unwrapList(json).map((doc, index) => normalizePartner(doc, index))
     );
 }
 
 export async function getTestimonials(): Promise<Testimonial[]> {
     const json = await getJson<Envelope<any[]>>("/data/Testimonials");
-    return unwrapList(json).map((doc) => withoutRemoteImages(normalizeTestimonial(doc)));
+    return applyImageSetting(unwrapList(json).map(normalizeTestimonial));
 }
 
 export async function getFinancialReports(): Promise<FinancialReport[]> {
