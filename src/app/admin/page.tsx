@@ -92,6 +92,11 @@ export default function AdminDashboardPage() {
             description="Publish and manage Google Drive links for financial reports."
             href="/admin/financial-reports"
           />
+          <AdminCard
+            title="Settings"
+            description="Site-wide switches, such as showing or hiding images."
+            href="/admin/settings"
+          />
         </div>
       </div>
     </div>

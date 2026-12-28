@@ -56,6 +56,9 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
             <NavLink href="/admin/financial-reports" active={isActive("/admin/financial-reports")}>
               Reports
             </NavLink>
+            <NavLink href="/admin/settings" active={isActive("/admin/settings")}>
+              Settings
+            </NavLink>
           </div>
 
           <div className="flex items-center gap-3 text-xs sm:text-sm">
