@@ -13,7 +13,7 @@ export const STATIC_HOME_ITEMS: MainItem[] = [
         heading: "Youth Activism Nepal",
         subheading: "Engage, Empower and Impact",
         text: "Youth Activism Nepal (YAN) is a youth-led organization working to advance individual liberty, economic opportunity, responsible leadership, and open institutions in Nepal.\n\nWe empower young people to become independent thinkers, entrepreneurs, policy advocates, and community leaders through education, critical thinking, leadership development, public dialogue, and practical action.\n\nOur work is guided by principles including individual liberty, equal rights, economic freedom, entrepreneurship, personal responsibility, pluralism, the rule of law, and accountable governance.\n\nThrough programs such as John Galt School Nepal and our community-led initiatives, YAN connects ideas with action, helping young people understand the institutions that shape their lives, develop practical leadership skills, and create voluntary, locally driven solutions to social and economic challenges.\n\nOur long-term goal is a freer, more prosperous, peaceful, and open Nepal where individuals have the opportunity and responsibility to shape their own futures.",
-        image: "https://i.postimg.cc/fLVFGm02/Logo.png",
+        image: "/images/YANLogoHome.png",
         height_vh: 5,
         isHtml: false,
     },
