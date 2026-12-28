@@ -8,10 +8,12 @@ import { getBlogs } from "@/lib/apiClient";
 export default function Blogs() {
     const cacheRef = useRef<IBlog[] | null>(null);
     const [blogList, setBlogList] = useState<IBlog[]>([]);
+    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         if (cacheRef.current) {
             setBlogList(cacheRef.current);
+            setLoading(false);
             return;
         }
 
@@ -22,6 +24,8 @@ export default function Blogs() {
                 setBlogList(blogs);
             } catch (error) {
                 console.error("Failed to fetch blogs:", error);
+            } finally {
+                setLoading(false);
             }
         }
 
@@ -30,7 +34,7 @@ export default function Blogs() {
 
     return (
         <div className="bg-offWhite min-h-screen px-4">
-            <BlogCardItem blogs={blogList} />
+            <BlogCardItem blogs={blogList} loading={loading} />
         </div>
     );
 }

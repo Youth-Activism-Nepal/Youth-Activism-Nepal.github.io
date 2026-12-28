@@ -26,11 +26,7 @@ export default function Team() {
 
 	return (
 		<div className="top-12 bg-offWhite min-h-screen">
-			{loading ? (
-				<p className="text-center py-10 text-textBlue">Loading team...</p>
-			) : (
-				<CardItem Teams={teamList} />
-			)}
+			<CardItem Teams={teamList} loading={loading} />
 		</div>
 	);
 }

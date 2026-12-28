@@ -8,10 +8,12 @@ import { getPartners } from "@/lib/apiClient";
 export default function Partners() {
   const cacheRef = useRef<PartnerType[] | null>(null);
   const [partnerList, setPartnerList] = useState<PartnerType[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (cacheRef.current) {
       setPartnerList(cacheRef.current);
+      setLoading(false);
       return;
     }
 
@@ -22,6 +24,8 @@ export default function Partners() {
         setPartnerList(partners);
       } catch (error) {
         console.error("Failed to fetch partners:", error);
+      } finally {
+        setLoading(false);
       }
     }
 
@@ -30,7 +34,7 @@ export default function Partners() {
 
   return (
     <div className="bg-offWhite min-h-[75vh] px-4">
-      <CardItem Partners={partnerList} />
+      <CardItem Partners={partnerList} loading={loading} />
     </div>
   );
 }

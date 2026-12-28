@@ -3,10 +3,12 @@
 import React, { useEffect, useState } from "react";
 import ImageCarousel, { type CarouselEvent } from "@/components/ui/ImageCarousel"; // adjust path if needed
 import { getProjects } from "@/lib/apiClient";
+import { Skeleton } from "@/components/Skeleton";
 
 export default function Donate() {
     const [images, setImages] = useState<string[]>([]);
     const [carouselEvents, setCarouselEvents] = useState<CarouselEvent[]>([]);
+    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         getProjects()
@@ -27,7 +29,8 @@ export default function Donate() {
             })
             .catch((error) => {
                 console.error("Error fetching project data:", error);
-            });
+            })
+            .finally(() => setLoading(false));
     }, []);
 
     return (
@@ -49,7 +52,14 @@ export default function Donate() {
                         young people across Nepal.
                     </p>
 
-                    {images.length > 0 && (
+                    {loading && (
+                        <div className="mt-8" role="status" aria-live="polite">
+                            <span className="sr-only">Loading projects…</span>
+                            <Skeleton className="h-[35vh] sm:h-[45vh] w-full rounded-2xl bg-white/60" />
+                        </div>
+                    )}
+
+                    {!loading && images.length > 0 && (
                         <div className="mt-8">
                             <ImageCarousel images={images} events={carouselEvents} />
                         </div>

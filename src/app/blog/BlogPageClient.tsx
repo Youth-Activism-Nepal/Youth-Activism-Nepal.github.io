@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import BlogSection from "@/app/blog/BlogSection";
 import type { IBlog } from "@/app/blogs/blogType";
 import { getBlogBySlug, getBlogs } from "@/lib/apiClient";
+import { DetailSkeleton } from "@/components/Skeleton";
 
 const toSlug = (value: string): string =>
   value
@@ -14,11 +15,7 @@ const toSlug = (value: string): string =>
     .replace(/^-+|-+$/g, "");
 
 function Spinner() {
-  return (
-    <div className="flex items-center justify-center h-[60vh]">
-      <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gray-900" />
-    </div>
-  );
+  return <DetailSkeleton />;
 }
 
 export default function BlogPage() {
@@ -89,8 +86,7 @@ function BlogPageInner() {
 
   if (!slug) return null;
 
-  if (state === "loading") return <Spinner />;
-  if (state === "done" && data) return <BlogSection blog={data} />;
-
-  return null;
+  // Show the skeleton until data arrives (also covers the first "idle" render).
+  if (state !== "done" || !data) return <Spinner />;
+  return <BlogSection blog={data} />;
 }

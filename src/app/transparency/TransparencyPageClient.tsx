@@ -2,12 +2,17 @@
 
 import { useEffect, useState } from "react";
 import { getFinancialReports, type FinancialReport } from "@/lib/apiClient";
+import { ReportListSkeleton } from "@/components/Skeleton";
 
 export default function TransparencyPageClient() {
   const [reports, setReports] = useState<FinancialReport[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    getFinancialReports().then(setReports).catch(() => setReports([]));
+    getFinancialReports()
+      .then(setReports)
+      .catch(() => setReports([]))
+      .finally(() => setLoading(false));
   }, []);
 
   return (
@@ -18,7 +23,9 @@ export default function TransparencyPageClient() {
         <p className="mt-5 max-w-2xl text-textBlue/80">We are committed to sharing clear information about our work, finances, and accountability.</p>
         <section className="mt-10 rounded-2xl bg-white p-6 shadow-sm sm:p-8">
           <h2 className="text-2xl font-bold text-textBlue">Reports</h2>
-          {reports.length === 0 ? (
+          {loading ? (
+            <ReportListSkeleton />
+          ) : reports.length === 0 ? (
             <p className="mt-3 text-textBlue/75">Our financial reports will be published here as they become available.</p>
           ) : (
             <div className="mt-6 space-y-4">

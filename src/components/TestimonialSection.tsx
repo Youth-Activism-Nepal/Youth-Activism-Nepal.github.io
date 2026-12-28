@@ -2,10 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { getTestimonials, type Testimonial } from "@/lib/apiClient";
+import { TestimonialSkeleton } from "@/components/Skeleton";
 
 export default function TestimonialSection() {
     const [items, setItems] = useState<Testimonial[]>([]);
     const [current, setCurrent] = useState(0);
+    const [loading, setLoading] = useState(true);
     const timeoutRef = useRef<NodeJS.Timeout | null>(null);
     const total = items.length;
 
@@ -23,6 +25,9 @@ export default function TestimonialSection() {
                 if (!cancelled) {
                     setItems([]);
                 }
+            })
+            .finally(() => {
+                if (!cancelled) setLoading(false);
             });
 
         return () => {
@@ -40,6 +45,10 @@ export default function TestimonialSection() {
             if (timeoutRef.current) clearTimeout(timeoutRef.current);
         };
     }, [current, total]);
+
+    if (loading) {
+        return <TestimonialSkeleton />;
+    }
 
     if (items.length === 0) {
         return null;

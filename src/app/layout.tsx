@@ -9,6 +9,7 @@ import DonateFooterCta from '@/components/DonateFooterCta';
 import Footer from '@/components/Footer';
 import ConsentBanner from '@/components/ConsentBanner';
 import { GA_MEASUREMENT_ID, getGtagInitScript } from '@/lib/analytics';
+import { API_BASE_URL } from '@/config/api';
 import {
 	absoluteUrl,
 	getOrganizationSchema,
@@ -85,6 +86,13 @@ export default function RootLayout({
 	return (
 		<html lang="en">
 			<head>
+				<link rel="preconnect" href={API_BASE_URL} crossOrigin="anonymous" />
+				{/* Wake the Render backend as early as possible (free tier sleeps when idle). */}
+				<script
+					dangerouslySetInnerHTML={{
+						__html: `try{fetch(${JSON.stringify(`${API_BASE_URL}/health`)},{mode:"no-cors",cache:"no-store"}).catch(function(){})}catch(e){}`,
+					}}
+				/>
 				<script
 					type="application/ld+json"
 					dangerouslySetInnerHTML={{

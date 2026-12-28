@@ -1,14 +1,24 @@
 import { Card, CardHeader, CardBody, Image } from "@nextui-org/react";
 import Link from "next/link";
 import { PartnerType } from "@/app/partners/partnerType";
+import { PartnerGridSkeleton } from "@/components/Skeleton";
 
-export default function CardItem({ Partners }: { Partners: PartnerType[] }) {
+export default function CardItem({
+  Partners,
+  loading = false,
+}: {
+  Partners: PartnerType[];
+  loading?: boolean;
+}) {
   return (
     <div className="overflow-hidden mt-10 px-6">
       <h1 className="flex text-4xl text-center font-black items-center justify-center text-red-600">
         Our Partners
       </h1>
 
+      {loading ? (
+        <PartnerGridSkeleton />
+      ) : (
       <div className="flex justify-center mt-8 mb-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8 place-items-center">
           {Partners?.map((partner) => {
@@ -62,6 +72,7 @@ export default function CardItem({ Partners }: { Partners: PartnerType[] }) {
           })}
         </div>
       </div>
+      )}
     </div>
   );
 }

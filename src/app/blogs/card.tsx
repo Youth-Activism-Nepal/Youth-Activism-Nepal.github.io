@@ -2,6 +2,7 @@ import { Card, CardHeader, CardBody } from "@nextui-org/react";
 import { Chip, Image } from "@nextui-org/react";
 import Link from "next/link";
 import { IBlog } from "@/app/blogs/blogType";
+import { CardGridSkeleton } from "@/components/Skeleton";
 
 const toSlug = (value: string): string =>
     value
@@ -10,7 +11,13 @@ const toSlug = (value: string): string =>
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/^-+|-+$/g, "");
 
-export default function BlogCardItem({ blogs }: { blogs: IBlog[] }) {
+export default function BlogCardItem({
+    blogs,
+    loading = false,
+}: {
+    blogs: IBlog[];
+    loading?: boolean;
+}) {
     return (
         <div className="overflow-hidden mt-10 px-6">
             <h1 className="flex text-4xl text-center font-black items-center justify-center text-red-600">
@@ -20,6 +27,11 @@ export default function BlogCardItem({ blogs }: { blogs: IBlog[] }) {
                 Read updates, stories, and reflections from Youth Activism Nepal
                 in a dedicated space separate from our project archive.
             </p>
+            {loading ? (
+                <CardGridSkeleton label="Loading blogs…" />
+            ) : blogs.length === 0 ? (
+                <p className="mt-8 text-center text-textBlue">No blogs available right now.</p>
+            ) : (
             <div className="flex justify-center mt-8 mb-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8 lg:gap-10 xl:gap-12 2xl:gap-16 mx-auto justify-center items-center sm:mt-0">
                     {blogs.map((blog, index) => {
@@ -71,6 +83,7 @@ export default function BlogCardItem({ blogs }: { blogs: IBlog[] }) {
                     })}
                 </div>
             </div>
+            )}
         </div>
     );
 }

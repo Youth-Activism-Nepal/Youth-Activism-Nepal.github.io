@@ -8,7 +8,8 @@ export const LOCAL_API_BASE_URL = "http://127.0.0.1:8000";
 
 // You can edit these two URLs as needed:
 export const TEST_API_BASE_URL = "https://test.youthactivismnepal.org.np";
-export const PROD_API_BASE_URL = "https://data.youthactivismnepal.org.np";
+// Render (free tier: sleeps when idle, first request can take ~30-60s).
+export const PROD_API_BASE_URL = "https://yan-backend-6wwd.onrender.com";
 
 type EnvKey = "local" | "test" | "production";
 

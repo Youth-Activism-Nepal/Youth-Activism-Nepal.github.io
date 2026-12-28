@@ -3,8 +3,15 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Card, CardHeader, CardBody, Chip, Image, Button } from '@nextui-org/react';
 import { ITeam } from '@/app/team/team_list_type';
+import { CardGridSkeleton, YearButtonsSkeleton } from '@/components/Skeleton';
 
-export default function App({ Teams }: { Teams: ITeam[] }) {
+export default function App({
+	Teams,
+	loading = false,
+}: {
+	Teams: ITeam[];
+	loading?: boolean;
+}) {
 	const years = useMemo(() => {
 		const uniqueYears = Array.from(new Set(Teams.map((team) => team.year)));
 		return uniqueYears.sort((a, b) => b - a); // Descending order
@@ -35,7 +42,15 @@ export default function App({ Teams }: { Teams: ITeam[] }) {
 					the community.
 				</p>
 
+				{loading && (
+					<>
+						<YearButtonsSkeleton />
+						<CardGridSkeleton label="Loading team…" />
+					</>
+				)}
+
 				{/* Year buttons only */}
+				{!loading && (
 				<div className="flex flex-wrap justify-center gap-3 mt-6 mb-6">
 					{years.map((year) => (
 						<Button
@@ -53,8 +68,10 @@ export default function App({ Teams }: { Teams: ITeam[] }) {
 						</Button>
 					))}
 				</div>
+				)}
 
 				{/* Filtered team cards */}
+				{!loading && (
 				<div className="flex justify-center">
 					<div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 md:gap-8 lg:gap-10 xl:gap-12 2xl:gap-20 mx-auto justify-center items-center">
 						{filteredTeams.map((team, index) => (
@@ -92,6 +109,7 @@ export default function App({ Teams }: { Teams: ITeam[] }) {
 						))}
 					</div>
 				</div>
+				)}
 			</div>
 		</>
 	);

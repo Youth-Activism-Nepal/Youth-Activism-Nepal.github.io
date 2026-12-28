@@ -2,6 +2,7 @@ import { Card, CardBody, CardHeader } from "@nextui-org/react";
 import { Chip, Image } from "@nextui-org/react";
 import Link from "next/link";
 import { ITeam } from "@/app/projects/projectType";
+import { CardGridSkeleton } from "@/components/Skeleton";
 
 const toSlug = (value: string): string =>
     value
@@ -15,6 +16,7 @@ type CardItemProps = {
     title?: string;
     description?: string;
     emptyText?: string;
+    loading?: boolean;
 };
 
 export default function CardItem({
@@ -22,6 +24,7 @@ export default function CardItem({
     title = "Our Projects",
     description = "Our local Youth Activism Nepal team is dedicated to empowering young individuals, fostering leadership, and driving positive change within the community.",
     emptyText = "No items available right now.",
+    loading = false,
 }: CardItemProps) {
     return (
         <div className="overflow-hidden mt-10 px-6">
@@ -31,7 +34,9 @@ export default function CardItem({
             <p className="text-sm py-2 px-6 sm:px-28 lg:w-[80%] mx-auto text-center text-textBlue">
                 {description}
             </p>
-            {Teams.length === 0 ? (
+            {loading ? (
+                <CardGridSkeleton label={`Loading ${title.toLowerCase()}…`} />
+            ) : Teams.length === 0 ? (
                 <p className="mt-8 text-center text-textBlue">{emptyText}</p>
             ) : (
                 <div className="flex justify-center mt-8 mb-4">

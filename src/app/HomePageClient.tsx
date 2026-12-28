@@ -3,6 +3,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import ImageCarousel, { type CarouselEvent } from "@/components/ui/ImageCarousel"; // adjust path if needed
 import TestimonialSection from "@/components/TestimonialSection";
+import { CarouselSkeleton, HomeSectionsSkeleton } from "@/components/Skeleton";
 import { getMainItems, getProjects, type MainItem as ApiMainItem } from "@/lib/apiClient";
 
 type MainItem = ApiMainItem & {
@@ -14,10 +15,18 @@ type Section =
     | { kind: "single"; items: MainItem[] }
     | { kind: "group"; together: string; items: MainItem[] };
 
-export default function About() {
-    const [items, setItems] = useState<MainItem[]>([]);
-    const [loading, setLoading] = useState(true);
+type HomePageClientProps = {
+    // When provided, these sections are rendered as-is and /data/Main is not
+    // fetched. Omit it to use the original API-driven home page.
+    staticItems?: MainItem[];
+};
+
+export default function About({ staticItems }: HomePageClientProps = {}) {
+    const isStatic = Array.isArray(staticItems);
+    const [items, setItems] = useState<MainItem[]>(staticItems ?? []);
+    const [loading, setLoading] = useState(!isStatic);
     const [error, setError] = useState<string | null>(null);
+    const [carouselLoading, setCarouselLoading] = useState(true);
     const [images, setImages] = useState<string[]>([]);
     const [carouselEvents, setCarouselEvents] = useState<CarouselEvent[]>([]);
 
@@ -68,6 +77,8 @@ export default function About() {
             } catch {
                 // Non-blocking: if carousel API is unreachable, keep page usable.
                 if (!cancelled) setImages([]);
+            } finally {
+                if (!cancelled) setCarouselLoading(false);
             }
         })();
 
@@ -76,8 +87,9 @@ export default function About() {
         };
     }, []);
 
-    // Fetch main sections
+    // Fetch main sections (skipped when the page is static)
     useEffect(() => {
+        if (isStatic) return;
         let cancelled = false;
         (async () => {
             try {
@@ -111,7 +123,7 @@ export default function About() {
         return () => {
             cancelled = true;
         };
-    }, []);
+    }, [isStatic]);
 
     // Group consecutive items with the same non-empty `together`.
     const sections: Section[] = useMemo(() => {
@@ -156,7 +168,9 @@ export default function About() {
 
     return (
         <div className="px-4 mx-auto sm:px-6 lg:px-8">
-            {images.length > 0 && (
+            {carouselLoading && <CarouselSkeleton />}
+
+            {!carouselLoading && images.length > 0 && (
                 <section className="bg-offWhite w-screen relative left-1/2 right-1/2 -mx-[50vw]">
                     <div className="px-4 py-10 sm:px-6 lg:px-8 xl:px-12">
                         <ImageCarousel images={images} events={carouselEvents} />
@@ -165,18 +179,7 @@ export default function About() {
             )}
 
             {/* Loading */}
-            {loading && (
-                <div
-                    className="bg-white w-screen relative left-1/2 right-1/2 -mx-[50vw] flex items-center"
-                    style={{ minHeight: "80vh" }}
-                >
-                    <div className="px-4 mx-auto sm:px-6 lg:px-8 w-full flex items-center justify-center py-10 max-w-7xl">
-                        <p className="text-red-600 font-bold text-2xl">
-                            Loading…
-                        </p>
-                    </div>
-                </div>
-            )}
+            {loading && <HomeSectionsSkeleton />}
 
             {/* Error */}
             {error && (

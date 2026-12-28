@@ -165,17 +165,38 @@ function toSlug(value: string): string {
         .replace(/^-+|-+$/g, "");
 }
 
-async function apiFetch(path: string, init?: RequestInit): Promise<Response> {
-    const response = await fetch(`${API_BASE_URL}${path}`, {
-        ...init,
-        headers: {
-            Accept: "application/json",
-            ...(init?.headers ?? {}),
-        },
-        cache: init?.cache ?? "no-store",
-    });
+// Render's free tier sleeps when idle; while it wakes up requests can fail
+// with a network error or a 502/503/504. Retry a few times before giving up.
+const RETRYABLE_STATUS = new Set([502, 503, 504]);
+const RETRY_DELAYS_MS = [2000, 5000, 10000, 15000];
 
-    return response;
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function apiFetch(path: string, init?: RequestInit): Promise<Response> {
+    const doFetch = () =>
+        fetch(`${API_BASE_URL}${path}`, {
+            ...init,
+            headers: {
+                Accept: "application/json",
+                ...(init?.headers ?? {}),
+            },
+            cache: init?.cache ?? "no-store",
+        });
+
+    for (let attempt = 0; ; attempt++) {
+        const canRetry = attempt < RETRY_DELAYS_MS.length;
+        try {
+            const response = await doFetch();
+            if (canRetry && RETRYABLE_STATUS.has(response.status)) {
+                await sleep(RETRY_DELAYS_MS[attempt]);
+                continue;
+            }
+            return response;
+        } catch (error) {
+            if (!canRetry) throw error;
+            await sleep(RETRY_DELAYS_MS[attempt]);
+        }
+    }
 }
 
 async function getJson<T>(path: string, init?: RequestInit): Promise<T> {
